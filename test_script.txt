@@ -14,20 +14,20 @@ az container create `
   --registry-username $ACR_USERNAME `
   --registry-password $ACR_PASSWORD `
   --assign-identity [system] `
-  --subnet /subscriptions/965c55e7-a95e-4ec2-85b3-2a850561ae24/resourceGroups/jekrame-test-ncus/providers/Microsoft.Network/virtualNetworks/agentsca-vnet/subnets/aci-subnet `
+  --subnet /subscriptions//resourceGroups//providers/Microsoft.Network/virtualNetworks//subnets/aci-subnet `
   --environment-variables `
     PROJECT_ENDPOINT="https://agentsca4oj6.services.ai.azure.com/api/projects/agentsca-project4oj6" `
     MODEL_DEPLOYMENT_NAME="gpt-4.1-mini"
 
 
 # 2. Get the system-assigned identity's principal ID
-$PRINCIPAL_ID = az container show --name dataplanetest3 --resource-group test-private-class-a-rg-northcentralus-251112 --query identity.principalId -o tsv
+$PRINCIPAL_ID = az container show --name dataplanetest3 --resource-group --query identity.principalId -o tsv
 
 # Then assign the role
 az role assignment create `
   --assignee $PRINCIPAL_ID `
   --role "Azure AI User" `
-  --scope "/subscriptions/965c55e7-a95e-4ec2-85b3-2a850561ae24/resourceGroups/jekrame-test-ncus/providers/Microsoft.CognitiveServices/accounts/agentsca4oj6/projects/agentsca-project4oj6"
+  --scope "/subscriptions//resourceGroups//providers/Microsoft.CognitiveServices/accounts/agentsca4oj6/projects/agentsca-project4oj6"
 
 az container exec --name dataplanetest3 --resource-group jekrame-test-ncus --exec-command "/bin/bash"
 
