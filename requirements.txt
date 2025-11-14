@@ -1,0 +1,12 @@
+# Azure AI Agent Connectivity Test - Python Dependencies
+
+# Core Azure AI SDK - Use latest preview version
+azure-ai-projects>=1.1.0b1
+azure-identity>=1.19.0
+
+# Azure Core dependencies
+azure-core>=1.32.0
+
+# Additional dependencies for robust error handling
+requests>=2.31.0
+urllib3>=2.0.0

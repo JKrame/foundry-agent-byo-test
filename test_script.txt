@@ -1,0 +1,34 @@
+# Get ACR credentials
+$ACR_NAME = "jekrametest2"
+az acr update -n $ACR_NAME --admin-enabled true
+az acr update -n $ACR_NAME --anonymous-pull-enabled
+$ACR_USERNAME = az acr credential show --name $ACR_NAME --query username -o tsv
+$ACR_PASSWORD = az acr credential show --name $ACR_NAME --query passwords[0].value -o tsv
+
+# Deploy with credentials
+az container create `
+  --name dataplanetest3 `
+  --resource-group jekrame-test-ncus `
+  --image jekrametest2.azurecr.io/dataplanetest:02 `
+  --registry-login-server jekrametest2.azurecr.io `
+  --registry-username $ACR_USERNAME `
+  --registry-password $ACR_PASSWORD `
+  --assign-identity [system] `
+  --subnet /subscriptions/965c55e7-a95e-4ec2-85b3-2a850561ae24/resourceGroups/jekrame-test-ncus/providers/Microsoft.Network/virtualNetworks/agentsca-vnet/subnets/aci-subnet `
+  --environment-variables `
+    PROJECT_ENDPOINT="https://agentsca4oj6.services.ai.azure.com/api/projects/agentsca-project4oj6" `
+    MODEL_DEPLOYMENT_NAME="gpt-4.1-mini"
+
+
+# 2. Get the system-assigned identity's principal ID
+$PRINCIPAL_ID = az container show --name dataplanetest3 --resource-group test-private-class-a-rg-northcentralus-251112 --query identity.principalId -o tsv
+
+# Then assign the role
+az role assignment create `
+  --assignee $PRINCIPAL_ID `
+  --role "Azure AI User" `
+  --scope "/subscriptions/965c55e7-a95e-4ec2-85b3-2a850561ae24/resourceGroups/jekrame-test-ncus/providers/Microsoft.CognitiveServices/accounts/agentsca4oj6/projects/agentsca-project4oj6"
+
+az container exec --name dataplanetest3 --resource-group jekrame-test-ncus --exec-command "/bin/bash"
+
+python test_agent_connectivity.py "https://agentsca4oj6.services.ai.azure.com/api/projects/agentsca-project4oj6" "gpt-4.1-mini"
